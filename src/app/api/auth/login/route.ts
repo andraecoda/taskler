@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { setRefreshTokenCookie } from '@/lib/refresh-cookie';
-import { BACKEND_API_URL } from '@/lib/server-config';
+import { BACKEND_API_URL, proxyHeaders } from '@/lib/server-config';
 
 /**
  * Proxies login to the backend and moves the refresh token out of the JSON body into an
@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
 
   const backendRes = await fetch(`${BACKEND_API_URL}/auth/login`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...proxyHeaders(request) },
     body: JSON.stringify(body),
   });
   const payload = await backendRes.json();

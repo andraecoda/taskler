@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { clearRefreshTokenCookie, setRefreshTokenCookie } from '@/lib/refresh-cookie';
-import { BACKEND_API_URL, REFRESH_TOKEN_COOKIE } from '@/lib/server-config';
+import { BACKEND_API_URL, REFRESH_TOKEN_COOKIE, proxyHeaders } from '@/lib/server-config';
 
 /**
  * Reads the httpOnly refresh-token cookie, exchanges it for a new token pair, fetches the
@@ -9,7 +9,7 @@ import { BACKEND_API_URL, REFRESH_TOKEN_COOKIE } from '@/lib/server-config';
  * { user, accessToken, expiresIn } to the client. Used both for silent session restore on
  * app load and whenever the in-memory access token expires.
  */
-export async function POST() {
+export async function POST(request: NextRequest) {
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
 
@@ -19,7 +19,7 @@ export async function POST() {
 
   const refreshRes = await fetch(`${BACKEND_API_URL}/auth/refresh`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...proxyHeaders(request) },
     body: JSON.stringify({ refreshToken }),
   });
   const refreshPayload = await refreshRes.json();
@@ -33,7 +33,7 @@ export async function POST() {
   const tokens = refreshPayload.data;
 
   const meRes = await fetch(`${BACKEND_API_URL}/users/me`, {
-    headers: { Authorization: `Bearer ${tokens.accessToken}` },
+    headers: { Authorization: `Bearer ${tokens.accessToken}`, ...proxyHeaders(request) },
   });
   const mePayload = await meRes.json();
 
