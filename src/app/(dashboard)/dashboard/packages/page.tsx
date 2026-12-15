@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { DashboardTopBar } from '@/components/dashboard/DashboardTopBar';
 import { BankTransferCard } from '@/components/kobo/BankTransferCard';
+import { PaystackCheckoutCard } from '@/components/kobo/PaystackCheckoutCard';
+import { goToCheckout, usePaystackEnabled, type CheckoutResponse } from '@/features/payments/api';
 import { PackageCard } from '@/components/kobo/PackageCard';
 import { Alert } from '@/components/ui/Alert';
 import { Spinner } from '@/components/ui/Spinner';
@@ -48,6 +50,14 @@ export default function PackagesPage() {
   const invalidateRequest = () =>
     queryClient.invalidateQueries({ queryKey: ['packages', 'subscriptions', 'me'] });
 
+  const paystack = usePaystackEnabled();
+  const checkoutMutation = useMutation({
+    mutationFn: (requestId: string) =>
+      fetchWithAuth<CheckoutResponse>(`/packages/subscriptions/${requestId}/checkout`, { method: 'POST' }),
+    onSuccess: goToCheckout,
+    onError: (err) => setError(getErrorMessage(err)),
+  });
+
   const subscribeMutation = useMutation({
     mutationFn: (pkg: ApiPackage) => {
       setPendingTier(pkg.tier);
@@ -56,10 +66,15 @@ export default function PackagesPage() {
         body: JSON.stringify({ packageId: pkg.id }),
       });
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
       setError(null);
       setPendingTier(null);
       invalidateRequest();
+      // With online payments on, go straight to checkout — one tap from choosing a package
+      // to paying for it.
+      if (paystack.enabled && response.request.status === 'pending_transfer') {
+        checkoutMutation.mutate(response.request.id);
+      }
     },
     onError: (err) => {
       setPendingTier(null);
@@ -77,7 +92,7 @@ export default function PackagesPage() {
     onError: (err) => setError(getErrorMessage(err)),
   });
 
-  const isLoading = packagesQuery.isLoading || requestQuery.isLoading;
+  const isLoading = packagesQuery.isLoading || requestQuery.isLoading || paystack.isLoading;
 
   return (
     <div>
@@ -105,7 +120,19 @@ export default function PackagesPage() {
         </div>
       ) : (
         <>
-          {openRequest && bankDetailsQuery.data && (
+          {openRequest && paystack.enabled && openRequest.status === 'pending_transfer' && (
+            <div className="mb-6">
+              <PaystackCheckoutCard
+                title={`${openRequest.package?.name ?? 'Package'} package`}
+                amount={openRequest.package?.price ?? 0}
+                onPay={() => checkoutMutation.mutate(openRequest.id)}
+                isPaying={checkoutMutation.isPending || checkoutMutation.isSuccess}
+                outcome="Your package activates as soon as the payment confirms."
+              />
+            </div>
+          )}
+
+          {openRequest && bankDetailsQuery.data && (!paystack.enabled || openRequest.status === 'awaiting_confirmation') && (
             <div className="mb-6">
               <BankTransferCard
                 title={`${openRequest.package?.name ?? 'Package'} package`}

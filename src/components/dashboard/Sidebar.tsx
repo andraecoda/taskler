@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CheckSquare, LayoutDashboard, Package, Plus, User, Users, Wallet } from 'lucide-react';
+import { CheckSquare, Gavel, LayoutDashboard, Package, Plus, User, Users, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { KoboLogo } from '@/components/kobo/LogoMark';
 import { formatNaira } from '@/lib/currency';
@@ -12,6 +12,7 @@ const NAV_ITEMS: Array<{ href: string; label: string; icon: LucideIcon }> = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
   { href: '/dashboard/tasks', label: 'Tasks', icon: CheckSquare },
   { href: '/dashboard/wallet', label: 'Wallet', icon: Wallet },
+  { href: '/dashboard/bazaar', label: 'Live Bazaar', icon: Gavel },
   { href: '/dashboard/referrals', label: 'Referrals', icon: Users },
   { href: '/dashboard/post-task', label: 'Post a task', icon: Plus },
   { href: '/dashboard/packages', label: 'Packages', icon: Package },

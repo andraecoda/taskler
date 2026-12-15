@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AdvertiserCtaSection } from '@/components/landing/AdvertiserCtaSection';
+import { BazaarCountdownSection } from '@/components/landing/BazaarCountdownSection';
 import { ExploreSection } from '@/components/landing/ExploreSection';
 import { GoalProductsSection } from '@/components/landing/GoalProductsSection';
 import { Hero } from '@/components/landing/Hero';
@@ -30,6 +31,7 @@ export default function LandingPage() {
     <>
       <Hero />
       <PlatformMarquee />
+      <BazaarCountdownSection />
       <TaskMarketplaceSection />
       <PackagesSection />
       <GoalProductsSection />

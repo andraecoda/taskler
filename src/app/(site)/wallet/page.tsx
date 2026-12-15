@@ -1,11 +1,6 @@
-import type { Metadata } from 'next';
-import { WalletPreviewSection } from '@/components/landing/WalletPreviewSection';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Wallet · CleekTap',
-  description: 'Every task, itemized. Every kobo, tracked — see how your wallet works.',
-};
-
+/** The wallet explainer now lives on the How it works page; old links land on it there. */
 export default function WalletInfoPage() {
-  return <WalletPreviewSection />;
+  redirect('/how-it-works#wallet');
 }

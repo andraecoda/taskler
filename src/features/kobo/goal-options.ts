@@ -1,7 +1,10 @@
-import { Gift, ShoppingBag, Wallet, type LucideIcon } from 'lucide-react';
+import { Gift, Wallet, type LucideIcon } from 'lucide-react';
+
+/** Must match the backend's Item.category for hampers (CHRISTMAS_HAMPER_CATEGORY). */
+export const CHRISTMAS_HAMPER_CATEGORY = 'Christmas hampers';
 
 export const GOAL_OPTIONS: Array<{
-  key: 'funds_withdrawal' | 'item_purchase' | 'gift_item';
+  key: 'funds_withdrawal' | 'christmas_hamper';
   icon: LucideIcon;
   title: string;
   description: string;
@@ -9,19 +12,13 @@ export const GOAL_OPTIONS: Array<{
   {
     key: 'funds_withdrawal',
     icon: Wallet,
-    title: 'Funds withdrawal',
-    description: "Request a payout to your bank account once you're eligible.",
+    title: 'Cash withdrawal',
+    description: "Earn toward a payout to your bank account once you're eligible.",
   },
   {
-    key: 'item_purchase',
-    icon: ShoppingBag,
-    title: 'Item purchase',
-    description: 'Redeem your balance for a gadget, voucher, or airtime bundle.',
-  },
-  {
-    key: 'gift_item',
+    key: 'christmas_hamper',
     icon: Gift,
-    title: 'Gift an item',
-    description: 'Send a reward to a friend or family member from your wallet.',
+    title: 'Christmas hamper',
+    description: 'Earn toward a Christmas hamper for your home — or gift one to family.',
   },
 ];

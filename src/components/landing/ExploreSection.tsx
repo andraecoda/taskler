@@ -1,4 +1,4 @@
-import { ArrowRight, Gift, Users, Wallet, Workflow, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Gavel, Gift, Wallet, Workflow, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Reveal } from '@/components/kobo/Reveal';
 import { SectionHeading } from '@/components/premium/SectionHeading';
@@ -11,22 +11,22 @@ const EXPLORE_LINKS: Array<{ href: string; icon: LucideIcon; title: string; desc
     description: 'Three steps from picking a task to getting paid.',
   },
   {
-    href: '/wallet',
+    href: '/how-it-works#wallet',
     icon: Wallet,
     title: 'Wallet',
     description: 'How earnings land in your wallet, and how withdrawals work.',
   },
   {
-    href: '/about#earners',
-    icon: Users,
-    title: 'Real earners',
-    description: 'Stories and numbers from people earning on CleekTap today.',
-  },
-  {
     href: '/bonus',
     icon: Gift,
     title: 'Bonus store',
-    description: 'Redeem your wallet balance for electronics, appliances, and more.',
+    description: 'Redeem your wallet balance for Christmas hampers and food items.',
+  },
+  {
+    href: '/bonus#live-bazaar',
+    icon: Gavel,
+    title: 'Live Bazaar',
+    description: 'Bid twice a week for rice, goats, phones, laptops and cash prizes.',
   },
 ];
 

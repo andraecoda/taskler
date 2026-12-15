@@ -6,6 +6,7 @@ import { DashboardTopBar } from '@/components/dashboard/DashboardTopBar';
 import { BankTransferCard } from '@/components/kobo/BankTransferCard';
 import { KoboButton } from '@/components/kobo/KoboButton';
 import { Alert } from '@/components/ui/Alert';
+import { goToCheckout, usePaystackEnabled, type CheckoutResponse } from '@/features/payments/api';
 import { TASK_TYPE_META, type TaskTypeKey } from '@/features/kobo/constants';
 import type { AdvertiserRate, TaskPaymentIntent } from '@/features/kobo/types';
 import { formatNaira } from '@/lib/currency';
@@ -49,17 +50,30 @@ export default function PostTaskPage() {
   const unitCost = rateByType.get(taskType) ?? 0;
   const total = unitCost * Math.max(0, target);
 
+  const paystack = usePaystackEnabled();
+
   const createMutation = useMutation({
     mutationFn: async () => {
       const task = await fetchWithAuth<{ id: string }>('/tasks', {
         method: 'POST',
         body: JSON.stringify({ platform, taskType, targetCount: target, durationDays: duration, url }),
       });
-      return fetchWithAuth<TaskPaymentIntent>(`/tasks/${task.id}/pay`, { method: 'POST' });
+      // Online payment: straight to Paystack; the task goes live as soon as it confirms.
+      if (paystack.enabled) {
+        return {
+          kind: 'checkout' as const,
+          checkout: await fetchWithAuth<CheckoutResponse>(`/tasks/${task.id}/checkout`, { method: 'POST' }),
+        };
+      }
+      return {
+        kind: 'transfer' as const,
+        intent: await fetchWithAuth<TaskPaymentIntent>(`/tasks/${task.id}/pay`, { method: 'POST' }),
+      };
     },
-    onSuccess: (intent) => {
+    onSuccess: (result) => {
       setError(null);
-      setPaymentIntent(intent);
+      if (result.kind === 'checkout') goToCheckout(result.checkout);
+      else setPaymentIntent(result.intent);
     },
     onError: (err) => setError(getErrorMessage(err)),
   });
@@ -102,7 +116,11 @@ export default function PostTaskPage() {
     <div>
       <DashboardTopBar
         title="Post a task"
-        subtitle="Your task goes live once an admin confirms your bank transfer."
+        subtitle={
+          paystack.enabled
+            ? 'Pay online and your task goes live as soon as the payment confirms.'
+            : 'Your task goes live once an admin confirms your bank transfer.'
+        }
       />
 
       <div className="rounded-kobo-md border border-white/[.09] bg-ink-2 p-6">
@@ -209,14 +227,26 @@ export default function PostTaskPage() {
 
         <KoboButton
           className="mt-5 w-full justify-center"
-          disabled={!url || target < 1 || duration < 1 || createMutation.isPending}
+          disabled={
+            !url ||
+            target < 1 ||
+            duration < 1 ||
+            createMutation.isPending ||
+            createMutation.isSuccess ||
+            paystack.isLoading
+          }
           onClick={() => createMutation.mutate()}
         >
-          {createMutation.isPending ? 'Creating…' : 'Continue to payment'}
+          {createMutation.isPending || createMutation.isSuccess
+            ? 'Opening payment…'
+            : paystack.enabled
+              ? `Pay ${formatNaira(total)}`
+              : 'Continue to payment'}
         </KoboButton>
         <p className="mt-2.5 text-[13.5px] text-text-dark-muted">
-          Your task stays in draft until payment clears — it will not be visible to earners before
-          then.
+          {paystack.enabled
+            ? 'Pay securely by card, bank transfer or USSD through Paystack. Your task isn’t visible to earners until the payment confirms.'
+            : 'Your task stays in draft until payment clears — it will not be visible to earners before then.'}
         </p>
       </div>
     </div>

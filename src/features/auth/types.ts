@@ -32,7 +32,8 @@ export interface UserProfile {
   country: string | null;
 }
 
-export type EarningGoal = 'item_purchase' | 'funds_withdrawal' | 'gift_item';
+/** item_purchase and gift_item are retired — older accounts may still have them saved. */
+export type EarningGoal = 'funds_withdrawal' | 'christmas_hamper' | 'item_purchase' | 'gift_item';
 
 export interface User {
   id: string;
@@ -49,7 +50,7 @@ export interface User {
   walletBalance: number;
   totalEarnings: number;
   earningGoal: EarningGoal | null;
-  /** The target product when earningGoal is item_purchase or gift_item — always null for funds_withdrawal. */
+  /** The target hamper when earningGoal is christmas_hamper — always null for funds_withdrawal. */
   earningGoalItemId: string | null;
   roles: Role[];
   profile: UserProfile | null;

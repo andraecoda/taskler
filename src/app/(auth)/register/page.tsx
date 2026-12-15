@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -13,11 +12,11 @@ import { PremiumButton } from '@/components/premium/Button';
 import { Card } from '@/components/premium/Card';
 import { PremiumFormField } from '@/components/premium/FormField';
 import { PremiumInput } from '@/components/premium/Input';
+import { PremiumPasswordInput } from '@/components/premium/PasswordInput';
 import { getErrorMessage } from '@/lib/error-message';
 
 export default function RegisterPage() {
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -110,25 +109,12 @@ export default function RegisterPage() {
         </PremiumFormField>
 
         <PremiumFormField label="Password" htmlFor="password" error={errors.password?.message}>
-          <div className="relative">
-            <PremiumInput
-              id="password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="new-password"
-              hasError={!!errors.password}
-              className="pr-10"
-              {...register('password')}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              tabIndex={-1}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-pd-text-faint transition-colors hover:text-pd-text-muted"
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
-            </button>
-          </div>
+          <PremiumPasswordInput
+            id="password"
+            autoComplete="new-password"
+            hasError={!!errors.password}
+            {...register('password')}
+          />
         </PremiumFormField>
 
         <PremiumFormField

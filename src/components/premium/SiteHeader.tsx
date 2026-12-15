@@ -2,6 +2,7 @@
 
 import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { KoboLogo } from '@/components/kobo/LogoMark';
 import { useAuth } from '@/lib/auth-context';
@@ -12,14 +13,20 @@ const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
   { href: '/how-it-works', label: 'How it works' },
-  { href: '/wallet', label: 'Wallet' },
   { href: '/bonus', label: 'Bonus' },
 ];
+
+/** Home matches only itself; every other item also covers the pages beneath it. */
+function isActive(pathname: string, href: string): boolean {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export const SITE_HEADER_HEIGHT = 72;
 
 export function SiteHeader() {
   const { status } = useAuth();
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -53,11 +60,23 @@ export function SiteHeader() {
           </Link>
 
           <nav className="hidden items-center gap-8 text-[14.5px] font-medium text-pd-text-muted lg:flex">
-            {NAV_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="transition-colors hover:text-pd-text">
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const active = isActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative py-1 transition-colors hover:text-pd-text ${
+                    active
+                      ? 'font-semibold text-pd-text after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:rounded-full after:bg-pd-accent'
+                      : ''
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -107,16 +126,22 @@ export function SiteHeader() {
           style={{ top: SITE_HEADER_HEIGHT }}
         >
           <nav className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3 py-3 text-[15px] font-medium text-pd-text-muted transition-colors hover:bg-surface-2 hover:text-pd-text"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const active = isActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`rounded-xl px-3 py-3 text-[15px] font-medium transition-colors hover:bg-surface-2 hover:text-pd-text ${
+                    active ? 'bg-surface-2 font-semibold text-pd-text' : 'text-pd-text-muted'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
           <div className="mt-4 flex items-center justify-between border-t border-hairline pt-4">
             <span className="text-[13px] text-pd-text-muted">Theme</span>

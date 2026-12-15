@@ -14,7 +14,8 @@ import { formatNaira } from '@/lib/currency';
 import { getErrorMessage } from '@/lib/error-message';
 import { useAuth } from '@/lib/auth-context';
 
-const MAX_PROOF_SIZE_BYTES = 5 * 1024 * 1024;
+// Matches the backend's limit, which is set by Vercel's 4.5 MB request body cap.
+const MAX_PROOF_SIZE_BYTES = 4 * 1024 * 1024;
 
 function LiveTaskCard({ task, reward }: { task: Task; reward: number }) {
   const { fetchWithAuth } = useAuth();
@@ -50,7 +51,7 @@ function LiveTaskCard({ task, reward }: { task: Task; reward: number }) {
     event.target.value = '';
     if (!file) return;
     if (file.size > MAX_PROOF_SIZE_BYTES) {
-      setError('Screenshot must be 5MB or smaller.');
+      setError('Screenshot must be 4MB or smaller.');
       return;
     }
     submitMutation.mutate(file);

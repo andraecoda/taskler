@@ -8,7 +8,8 @@ import { KoboButton } from '@/components/kobo/KoboButton';
 import { WalletRuleList } from '@/components/kobo/WalletRuleList';
 import { Alert } from '@/components/ui/Alert';
 import { Spinner } from '@/components/ui/Spinner';
-import type { Item, WalletSummary, WalletTransaction } from '@/features/kobo/types';
+import { FundWalletCard } from '@/components/kobo/FundWalletCard';
+import { DEBIT_TRANSACTION_TYPES, type Item, type WalletSummary, type WalletTransaction } from '@/features/kobo/types';
 import { formatNaira } from '@/lib/currency';
 import { getErrorMessage } from '@/lib/error-message';
 import { useAuth } from '@/lib/auth-context';
@@ -18,6 +19,10 @@ const TX_LABELS: Record<WalletTransaction['type'], string> = {
   withdrawal: 'Withdrawal',
   referral: 'Referral commission',
   redemption: 'Item redemption',
+  adjustment: 'Refund / adjustment',
+  deposit: 'Wallet top-up',
+  bazaar_bid: 'Live Bazaar bid',
+  bazaar_refund: 'Live Bazaar refund',
 };
 
 export default function WalletPage() {
@@ -150,6 +155,10 @@ export default function WalletPage() {
             </div>
           </div>
 
+          <div className="mt-4">
+            <FundWalletCard />
+          </div>
+
           <h2 className="mb-4 mt-8 font-display text-[17px] font-semibold text-text-dark">Payout rules</h2>
           <div className="rounded-kobo-md border border-white/[.09] bg-ink-2 p-6">
             <WalletRuleList
@@ -187,7 +196,11 @@ export default function WalletPage() {
                 <div key={item.id} className="rounded-kobo-md border border-white/10 bg-ink-2 p-4">
                   <div className="mb-1 text-[13.5px] font-semibold text-text-dark">{item.name}</div>
                   <div className="mb-2.5 font-kobo-mono text-[13px] text-gold">{formatNaira(item.price)}</div>
-                  {covered ? (
+                  {item.suspended ? (
+                    <KoboButton variant="ghost" size="sm" href="/dashboard/bazaar" className="w-full justify-center">
+                      Bid in the Live Bazaar
+                    </KoboButton>
+                  ) : covered ? (
                     <>
                       <div className="mb-2 font-kobo-mono text-[11px] text-money">Covered ✓</div>
                       <KoboButton
@@ -230,17 +243,17 @@ export default function WalletPage() {
                 {transactionsQuery.data?.map((tx) => (
                   <tr key={tx.id}>
                     <td className="border-b border-white/5 py-3 text-[13.5px] text-text-dark">
-                      {TX_LABELS[tx.type]}
+                      {TX_LABELS[tx.type] ?? tx.type}
                     </td>
                     <td className="border-b border-white/5 py-3 font-kobo-mono text-[12px] text-text-dark-muted">
                       {new Date(tx.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                     </td>
                     <td
                       className={`border-b border-white/5 py-3 text-right font-kobo-mono text-[13.5px] ${
-                        tx.type === 'withdrawal' || tx.type === 'redemption' ? 'text-stamp' : 'text-money'
+                        DEBIT_TRANSACTION_TYPES.has(tx.type) ? 'text-stamp' : 'text-money'
                       }`}
                     >
-                      {tx.type === 'withdrawal' || tx.type === 'redemption' ? '-' : '+'}
+                      {DEBIT_TRANSACTION_TYPES.has(tx.type) ? '-' : '+'}
                       {formatNaira(tx.amount)}
                     </td>
                   </tr>

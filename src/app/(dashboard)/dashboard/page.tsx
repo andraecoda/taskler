@@ -12,24 +12,25 @@ import { Spinner } from '@/components/ui/Spinner';
 import type { EarningGoal, User } from '@/features/auth/types';
 import { fetchBonusItems } from '@/features/bonus/api';
 import { meetsPackageTier } from '@/features/kobo/constants';
-import { GOAL_OPTIONS } from '@/features/kobo/goal-options';
+import { CHRISTMAS_HAMPER_CATEGORY, GOAL_OPTIONS } from '@/features/kobo/goal-options';
 import type { WalletSummary, WeeklySummary } from '@/features/kobo/types';
 import { formatNaira } from '@/lib/currency';
 import { formatShortDate } from '@/lib/format-date';
 import { useAuth } from '@/lib/auth-context';
 import { useUserPackageTier } from '@/lib/use-user-package-tier';
 
-const ITEM_GOALS: EarningGoal[] = ['item_purchase', 'gift_item'];
+const SELECTABLE_GOALS = new Set<EarningGoal>(GOAL_OPTIONS.map((option) => option.key));
 
 export default function OverviewPage() {
   const { user, fetchWithAuth, setUser } = useAuth();
   const queryClient = useQueryClient();
   const userTier = useUserPackageTier();
 
-  // Which goal category is being configured right now — separate from the user's saved
-  // earningGoal so picking "Item purchase"/"Gift an item" can open the product picker before
-  // anything is actually saved (a specific item is required for those two categories).
-  const [pendingGoal, setPendingGoal] = useState<EarningGoal | null>(user?.earningGoal ?? null);
+  // Which goal is being configured right now — separate from the user's saved earningGoal so
+  // picking "Christmas hamper" can open the hamper picker before anything is saved (a specific
+  // hamper is required). Retired goals (item purchase / gift) start unselected.
+  const savedGoal = user?.earningGoal && SELECTABLE_GOALS.has(user.earningGoal) ? user.earningGoal : null;
+  const [pendingGoal, setPendingGoal] = useState<EarningGoal | null>(savedGoal);
 
   const walletQuery = useQuery({
     queryKey: ['wallet'],
@@ -42,8 +43,9 @@ export default function OverviewPage() {
   const itemsQuery = useQuery({
     queryKey: ['bonus-items'],
     queryFn: fetchBonusItems,
-    enabled: pendingGoal !== null && ITEM_GOALS.includes(pendingGoal),
+    enabled: pendingGoal === 'christmas_hamper',
   });
+  const hampers = itemsQuery.data?.filter((item) => item.category === CHRISTMAS_HAMPER_CATEGORY) ?? [];
 
   const goalMutation = useMutation({
     mutationFn: (input: { earningGoal: EarningGoal; itemId?: string }) =>
@@ -111,9 +113,9 @@ export default function OverviewPage() {
 
       <h2 className="mb-1 mt-8 font-display text-[17px] font-semibold text-text-dark">Your earning goal</h2>
       <p className="mb-4 text-[13.5px] text-text-dark-muted">
-        Pick what you&apos;re working toward — this shapes what you see across CleekTap.
+        Every task you complete works toward one of these — cash in your bank, or a Christmas hamper.
       </p>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {GOAL_OPTIONS.map((option) => (
           <GoalCard
             key={option.key}
@@ -126,11 +128,9 @@ export default function OverviewPage() {
         ))}
       </div>
 
-      {pendingGoal && ITEM_GOALS.includes(pendingGoal) && (
+      {pendingGoal === 'christmas_hamper' && (
         <div className="mt-5">
-          <h3 className="mb-1 font-display text-[15.5px] font-semibold text-text-dark">
-            {pendingGoal === 'gift_item' ? 'Pick what you want to gift' : 'Pick what you want to buy'}
-          </h3>
+          <h3 className="mb-1 font-display text-[15.5px] font-semibold text-text-dark">Pick your hamper</h3>
           <p className="mb-4 text-[13px] text-text-dark-muted">
             This becomes your goal target — track progress toward it as your wallet grows.
           </p>
@@ -138,16 +138,18 @@ export default function OverviewPage() {
             <div className="flex justify-center py-8">
               <Spinner className="h-5 w-5 text-money" />
             </div>
+          ) : hampers.length === 0 ? (
+            <p className="text-[13px] text-text-dark-muted">No hampers are available right now — check back soon.</p>
           ) : (
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
-              {itemsQuery.data?.map((item) => {
-                const selected = user?.earningGoal === pendingGoal && user?.earningGoalItemId === item.id;
+              {hampers.map((item) => {
+                const selected = user?.earningGoal === 'christmas_hamper' && user?.earningGoalItemId === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     disabled={goalMutation.isPending}
-                    onClick={() => goalMutation.mutate({ earningGoal: pendingGoal, itemId: item.id })}
+                    onClick={() => goalMutation.mutate({ earningGoal: 'christmas_hamper', itemId: item.id })}
                     className={`rounded-kobo-md border-[1.5px] p-3.5 text-left transition-all duration-150 hover:-translate-y-[3px] disabled:opacity-60 motion-reduce:hover:translate-y-0 ${
                       selected ? 'border-money bg-money/[.08]' : 'border-white/10 bg-ink-2'
                     }`}

@@ -3,11 +3,13 @@ import { Reveal } from '@/components/kobo/Reveal';
 import { AdvertiserCtaSection } from '@/components/landing/AdvertiserCtaSection';
 import { ExplainerWalkthrough } from '@/components/landing/ExplainerWalkthrough';
 import { HowItWorksSection } from '@/components/landing/HowItWorksSection';
+import { WalletPreviewSection } from '@/components/landing/WalletPreviewSection';
 import { SectionHeading } from '@/components/premium/SectionHeading';
 
 export const metadata: Metadata = {
   title: 'How it works · CleekTap',
-  description: 'Pick a task, complete it, get paid — how earning on CleekTap works, end to end.',
+  description:
+    'Pick a task, complete it, get paid — how earning on CleekTap works end to end, and how your wallet and withdrawals work.',
 };
 
 export default function HowItWorksPage() {
@@ -28,6 +30,7 @@ export default function HowItWorksPage() {
       </section>
 
       <HowItWorksSection />
+      <WalletPreviewSection />
       <AdvertiserCtaSection />
     </>
   );

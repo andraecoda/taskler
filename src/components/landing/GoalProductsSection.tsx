@@ -9,21 +9,28 @@ import { PremiumButton } from '@/components/premium/Button';
 import { Reveal } from '@/components/kobo/Reveal';
 import { SectionHeading } from '@/components/premium/SectionHeading';
 import { Spinner } from '@/components/ui/Spinner';
-import { fetchBonusItems } from '@/features/bonus/api';
+import { fetchBonusItems, HIDDEN_BONUS_GROUP_KEYS } from '@/features/bonus/api';
 import { BONUS_CATEGORY_GROUPS } from '@/features/bonus/constants';
-import { GOAL_OPTIONS } from '@/features/kobo/goal-options';
+import { CHRISTMAS_HAMPER_CATEGORY, GOAL_OPTIONS } from '@/features/kobo/goal-options';
 import type { Item } from '@/features/kobo/types';
 import { formatNaira } from '@/lib/currency';
 
-/** One representative item per storefront group, so the home page teases the full catalog without duplicating /bonus. */
+/**
+ * One representative item per storefront group, so the home page teases the catalog without
+ * duplicating /bonus. Only what can actually be redeemed today: groups hidden from the bonus
+ * page and suspended items are skipped, and hampers come first.
+ */
 function pickFeatured(items: Item[]): Item[] {
   const byCategory = new Map<string, Item>();
   for (const item of items) {
+    if (item.suspended) continue;
     if (!byCategory.has(item.category)) byCategory.set(item.category, item);
   }
-  return BONUS_CATEGORY_GROUPS.map((group) =>
+  const hampers = items.filter((item) => item.category === CHRISTMAS_HAMPER_CATEGORY && !item.suspended);
+  const others = BONUS_CATEGORY_GROUPS.filter((group) => !HIDDEN_BONUS_GROUP_KEYS.has(group.key)).map((group) =>
     group.categories.map((cat) => byCategory.get(cat.label)).find((item): item is Item => Boolean(item)),
-  ).filter((item): item is Item => Boolean(item));
+  ).filter((item): item is Item => Boolean(item) && item?.category !== CHRISTMAS_HAMPER_CATEGORY);
+  return [...hampers.slice(0, 2), ...others].slice(0, 5);
 }
 
 export function GoalProductsSection() {
@@ -37,7 +44,7 @@ export function GoalProductsSection() {
           <SectionHeading
             eyebrow="Task completion goal"
             title="Complete tasks toward something real."
-            description="Set a goal for what your task earnings become — cash out to your bank, buy yourself something, or send it as a gift. Here's a taste of what's on the shelf."
+            description="Pick what your task earnings are for — a cash withdrawal to your bank, or a Christmas hamper for your home or your family. Here's what's on the shelf right now."
           />
         </Reveal>
 

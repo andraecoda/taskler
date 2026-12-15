@@ -30,6 +30,10 @@ function PaymentPendingBanner({ request }: { request: PackageSubscriptionRequest
           Your last payment for {request.package?.name ?? 'a package'} couldn&apos;t be verified — tap to try
           again.
         </span>
+      ) : request.status === 'pending_transfer' ? (
+        <span>
+          Finish paying for your {request.package?.name ?? ''} package to start earning — tap to pay.
+        </span>
       ) : (
         <span>
           Your {request.package?.name ?? ''} package payment is awaiting admin confirmation — you can look

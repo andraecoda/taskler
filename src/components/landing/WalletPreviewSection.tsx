@@ -4,9 +4,9 @@ import { Eyebrow } from '@/components/premium/SectionHeading';
 import { formatNaira } from '@/lib/currency';
 
 const WALLET_POINTS = [
-  'Instant commission on task verification',
-  'Withdraw to your bank twice a month',
-  'Track every transaction, itemized',
+  'Each task’s commission lands in your wallet as soon as it’s verified',
+  'Withdraw to your bank on the bi-weekly payout, or redeem for a Christmas hamper',
+  'Every task, referral, withdrawal and bazaar bid itemized',
 ];
 
 const TRANSACTIONS: Array<{ icon: LucideIcon; name: string; time: string; amount: number }> = [
@@ -18,18 +18,18 @@ const TRANSACTIONS: Array<{ icon: LucideIcon; name: string; time: string; amount
 
 export function WalletPreviewSection() {
   return (
-    <section id="wallet" className="px-6 py-20 sm:px-8 sm:py-28">
+    <section id="wallet" className="scroll-mt-24 px-6 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto grid max-w-[1120px] items-center gap-16 lg:grid-cols-[.9fr_1.1fr]">
         <Reveal>
-          <Eyebrow>Your earnings</Eyebrow>
+          <Eyebrow>Your wallet</Eyebrow>
           <h2 className="my-5 font-pd-display text-[32px] font-semibold leading-[1.12] tracking-[-.02em] text-pd-text sm:text-[40px]">
             Every task, itemized.
             <br />
             Every kobo, tracked.
           </h2>
           <p className="mb-7 max-w-[440px] text-[16px] leading-relaxed text-pd-text-muted">
-            Your wallet reads like a statement — see exactly what you did, for whom, and what it
-            paid, in real time.
+            Your wallet reads like a bank statement — see exactly what you did, for whom, and what it
+            paid.
           </p>
           <ul className="flex flex-col gap-3.5">
             {WALLET_POINTS.map((point) => (
@@ -43,6 +43,9 @@ export function WalletPreviewSection() {
 
         <Reveal>
           <div className="rounded-pd-xl border border-hairline bg-surface p-7 shadow-[0_30px_60px_-30px_rgba(0,0,0,.18)] sm:p-8">
+            <div className="mb-4 text-[11px] font-semibold uppercase tracking-[.08em] text-pd-text-faint">
+              Example statement
+            </div>
             <div className="mb-5 flex items-start justify-between border-b border-hairline pb-6">
               <div>
                 <div className="text-[12px] font-medium uppercase tracking-[.08em] text-pd-text-faint">
@@ -52,12 +55,12 @@ export function WalletPreviewSection() {
                   {formatNaira(18420)}
                 </div>
               </div>
-              <button
-                type="button"
+              <span
+                aria-hidden
                 className="rounded-full bg-pd-accent-solid px-5 py-2.5 text-[13.5px] font-semibold text-pd-accent-contrast"
               >
                 Withdraw
-              </button>
+              </span>
             </div>
 
             <div className="flex flex-col">

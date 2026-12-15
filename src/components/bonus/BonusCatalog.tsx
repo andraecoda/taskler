@@ -9,7 +9,7 @@ import { PremiumProductImage } from '@/components/premium/ProductImage';
 import { PremiumTierBadge } from '@/components/premium/TierBadge';
 import { Alert } from '@/components/ui/Alert';
 import { Spinner } from '@/components/ui/Spinner';
-import { fetchBonusItems } from '@/features/bonus/api';
+import { fetchBonusItems, HIDDEN_BONUS_GROUP_KEYS } from '@/features/bonus/api';
 import { BONUS_CATEGORY_GROUPS } from '@/features/bonus/constants';
 import { meetsPackageTier, type PackageTier } from '@/features/kobo/constants';
 import type { Item, WalletSummary } from '@/features/kobo/types';
@@ -47,7 +47,8 @@ export function BonusCatalog() {
 
   const itemsByCategory = useMemo(() => {
     const map = new Map<string, Item[]>();
-    for (const item of itemsQuery.data ?? []) {
+    // Suspended items can't be redeemed or bid on right now, so they aren't shown.
+    for (const item of (itemsQuery.data ?? []).filter((i) => !i.suspended)) {
       const list = map.get(item.category) ?? [];
       list.push(item);
       map.set(item.category, list);
@@ -100,7 +101,7 @@ export function BonusCatalog() {
           <Alert variant="error">Couldn&apos;t load the catalog right now. Try again shortly.</Alert>
         ) : (
           <div className="flex flex-col gap-16">
-            {BONUS_CATEGORY_GROUPS.map((group) => {
+            {BONUS_CATEGORY_GROUPS.filter((group) => !HIDDEN_BONUS_GROUP_KEYS.has(group.key)).map((group) => {
               const groupItems = group.categories.flatMap((cat) => itemsByCategory.get(cat.label) ?? []);
               if (groupItems.length === 0) return null;
 

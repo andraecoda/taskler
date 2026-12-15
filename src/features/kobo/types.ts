@@ -83,6 +83,24 @@ export interface WalletSummary {
   maxItemSpend: number;
   eligibleForWithdrawal: boolean;
   nextPayoutDate: string;
+  walletFrozen?: boolean;
+}
+
+export type WalletDepositStatus = 'pending_transfer' | 'awaiting_confirmation' | 'confirmed' | 'rejected';
+
+export interface WalletDeposit {
+  id: string;
+  amount: number;
+  reference: string;
+  status: WalletDepositStatus;
+  userMarkedPaidAt: string | null;
+  rejectionReason: string | null;
+  createdAt: string;
+}
+
+export interface CreateDepositResponse {
+  deposit: WalletDeposit;
+  bankDetails: BankDetails;
 }
 
 export interface WeeklySummary {
@@ -91,7 +109,22 @@ export interface WeeklySummary {
   referralEarned: number;
 }
 
-export type WalletTransactionType = 'earning' | 'withdrawal' | 'referral' | 'redemption';
+export type WalletTransactionType =
+  | 'earning'
+  | 'withdrawal'
+  | 'referral'
+  | 'redemption'
+  | 'adjustment'
+  | 'deposit'
+  | 'bazaar_bid'
+  | 'bazaar_refund';
+
+/** Types that take money out of the wallet — everything else is a credit. */
+export const DEBIT_TRANSACTION_TYPES: ReadonlySet<WalletTransactionType> = new Set([
+  'withdrawal',
+  'redemption',
+  'bazaar_bid',
+]);
 
 export interface WalletTransaction {
   id: string;
@@ -123,4 +156,6 @@ export interface Item {
   imageUrl: string | null;
   /** Minimum package tier required to redeem — null means every subscribed tier can. */
   minPackageTier: PackageTier | null;
+  /** Its category is suspended from the store (electronics, for now — they go through the Live Bazaar). */
+  suspended?: boolean;
 }

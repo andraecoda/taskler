@@ -6,9 +6,10 @@ const FOOT_COLUMNS = [
   {
     heading: 'Platform',
     links: [
-      { label: 'Browse tasks', href: '/#tasks' },
-      { label: 'Wallet', href: '/wallet' },
+      { label: 'Task rates', href: '/#tasks' },
+      { label: 'Wallet & payouts', href: '/how-it-works#wallet' },
       { label: 'Bonus store', href: '/bonus' },
+      { label: 'Live Bazaar', href: '/bonus#live-bazaar' },
       { label: 'Referrals', href: '/register' },
     ],
   },

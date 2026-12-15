@@ -11,6 +11,8 @@ interface BankTransferCardProps {
   awaitingConfirmation: boolean;
   onMarkPaid?: () => void;
   isMarkingPaid?: boolean;
+  /** Shown as a "Narration" row — the code an admin matches the transfer by. */
+  reference?: string;
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
@@ -29,6 +31,7 @@ export function BankTransferCard({
   awaitingConfirmation,
   onMarkPaid,
   isMarkingPaid = false,
+  reference,
 }: BankTransferCardProps) {
   return (
     <div className="rounded-kobo-lg bg-paper p-6 text-text-paper sm:p-[30px]">
@@ -41,6 +44,7 @@ export function BankTransferCard({
         <DetailRow label="Bank" value={bankDetails.bankName} />
         <DetailRow label="Account name" value={bankDetails.accountName} />
         <DetailRow label="Account number" value={bankDetails.accountNumber} />
+        {reference && <DetailRow label="Narration" value={reference} />}
       </div>
 
       {awaitingConfirmation ? (
@@ -54,8 +58,8 @@ export function BankTransferCard({
       ) : (
         <>
           <p className="mb-4 text-[13.5px] text-text-paper-muted">
-            Transfer the exact amount above, then let us know — an admin will verify it against the
-            bank statement before this activates.
+            Transfer the exact amount above{reference ? ' with the narration shown' : ''}, then let us know —
+            an admin will verify it against the bank statement before this activates.
           </p>
           <KoboButton
             onClick={onMarkPaid}

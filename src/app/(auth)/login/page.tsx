@@ -10,6 +10,7 @@ import { PremiumButton } from '@/components/premium/Button';
 import { Card } from '@/components/premium/Card';
 import { PremiumFormField } from '@/components/premium/FormField';
 import { PremiumInput } from '@/components/premium/Input';
+import { PremiumPasswordInput } from '@/components/premium/PasswordInput';
 import { ApiRequestError } from '@/lib/api-types';
 import { getErrorMessage } from '@/lib/error-message';
 import { useAuth } from '@/lib/auth-context';
@@ -58,9 +59,8 @@ function LoginForm() {
         </PremiumFormField>
 
         <PremiumFormField label="Password" htmlFor="password" error={errors.password?.message}>
-          <PremiumInput
+          <PremiumPasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             hasError={!!errors.password}
             {...register('password')}

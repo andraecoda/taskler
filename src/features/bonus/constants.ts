@@ -63,7 +63,8 @@ export const BONUS_CATEGORY_GROUPS: BonusCategoryGroup[] = [
     label: 'Food Items',
     icon: ShoppingBasket,
     categories: [
-      { label: 'Christmas package', icon: Gift },
+      { label: 'Christmas hampers', icon: Gift },
+      { label: 'Christmas package', icon: ShoppingBasket },
       { label: 'Chicken/Poultry', icon: Drumstick },
     ],
   },

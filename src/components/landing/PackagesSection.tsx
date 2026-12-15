@@ -6,15 +6,13 @@ import { PremiumPackageCard } from '@/components/premium/PackageCard';
 import { SectionHeading } from '@/components/premium/SectionHeading';
 import { fetchBonusItems } from '@/features/bonus/api';
 import { categoryAccessForTier } from '@/features/bonus/constants';
-import { PACKAGES } from '@/features/kobo/constants';
+import { usePublicPackages } from '@/features/landing/api';
 
-/**
- * Not present in the original design reference — added to satisfy the requirement that pricing
- * be fully explained without logging in. Styled from the same PackageCard used on the dashboard's
- * Packages view, in a public "no active plan" variant.
- */
+/** Public pricing: the same package cards as the dashboard, from GET /packages. */
 export function PackagesSection() {
+  const { packages } = usePublicPackages();
   const itemsQuery = useQuery({ queryKey: ['bonus-items'], queryFn: fetchBonusItems });
+  const middle = packages.length === 3 ? packages[1].tier : undefined;
 
   return (
     <section id="packages" className="px-6 py-20 sm:px-8 sm:py-28">
@@ -28,11 +26,11 @@ export function PackagesSection() {
         </Reveal>
         <Reveal>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {PACKAGES.map((pkg) => (
+            {packages.map((pkg) => (
               <PremiumPackageCard
                 key={pkg.tier}
                 pkg={pkg}
-                badgeLabel={pkg.tier === 'silver' ? 'Most popular' : undefined}
+                badgeLabel={pkg.tier === middle ? 'Most popular' : undefined}
                 cta={{ label: 'Get started', href: '/register' }}
                 categories={itemsQuery.data ? categoryAccessForTier(pkg.tier, itemsQuery.data) : undefined}
               />
