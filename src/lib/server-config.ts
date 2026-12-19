@@ -2,14 +2,31 @@
 export const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
 /**
+ * The visitor's IP, read only from where the hosting server put it — never from a header
+ * the visitor could have written themselves. CLIENT_IP_SOURCE picks the place:
+ *   x-real-ip         (default) the X-Real-IP header, when the host sets it
+ *   x-forwarded-for   the LAST X-Forwarded-For entry: the one the host's proxy appended
+ *                     (earlier entries are whatever the visitor sent)
+ *   cf-connecting-ip  the CF-Connecting-IP header, when the site is behind Cloudflare
+ * See /api/health/ip (with IP_DIAGNOSTICS=true) to check which one your host provides.
+ */
+export function clientIpFrom(request: Request): string | null {
+  const source = process.env.CLIENT_IP_SOURCE?.trim().toLowerCase() || 'x-real-ip';
+  if (source === 'x-forwarded-for') {
+    const entries = request.headers.get('x-forwarded-for')?.split(',') ?? [];
+    return entries[entries.length - 1]?.trim() || null;
+  }
+  if (source === 'cf-connecting-ip') return request.headers.get('cf-connecting-ip')?.trim() || null;
+  return request.headers.get('x-real-ip')?.trim() || null;
+}
+
+/**
  * Sent with every proxied backend call so the backend rate-limits and audit-logs the real
- * user rather than this server (see backend/src/common/utils/client-ip.util.ts). Vercel
- * sets x-real-ip itself, so a client can't choose the IP that gets forwarded.
+ * user rather than this server (see backend/src/common/utils/client-ip.util.ts).
  */
 export function proxyHeaders(request: Request): Record<string, string> {
   const secret = process.env.PROXY_SHARED_SECRET;
-  const clientIp =
-    request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  const clientIp = clientIpFrom(request);
   if (!secret || !clientIp) return {};
   return { 'x-client-ip': clientIp, 'x-proxy-secret': secret };
 }

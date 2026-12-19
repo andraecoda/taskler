@@ -150,6 +150,25 @@ export interface BazaarShowcaseSession {
   lineup: BazaarLineupItem[];
 }
 
+export interface BazaarPublicWinner {
+  lotId: string;
+  itemName: string;
+  category: string;
+  imageUrl: string | null;
+  winningBid: number;
+  /** First name and last initial, e.g. "Chinedu O." */
+  winnerName: string;
+  isGuest: boolean;
+  soldAt: string | null;
+}
+
+export interface BazaarDayResults {
+  sessionId: string;
+  startsAt: string;
+  closesAt: string;
+  winners: BazaarPublicWinner[];
+}
+
 export interface BazaarShowcase {
   serverTime: string;
   schedule: { timeZone: string; description: string };
@@ -166,6 +185,8 @@ export interface BazaarShowcase {
   live: BazaarShowcaseSession | null;
   next: BazaarShowcaseSession | null;
   recent: BazaarShowcaseSession | null;
+  /** Sessions that finished earlier today (Lagos time), with what was won and for how much. */
+  todaysResults?: BazaarDayResults[];
   /** Bidding without an account (email + card payment). Off when payments aren't set up. */
   guestBidding: { enabled: boolean };
 }

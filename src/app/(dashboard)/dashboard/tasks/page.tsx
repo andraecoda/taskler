@@ -2,8 +2,10 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, Upload } from 'lucide-react';
+import Link from 'next/link';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { DashboardTopBar } from '@/components/dashboard/DashboardTopBar';
+import { SubNav, TASKS_NAV } from '@/components/dashboard/SubNav';
 import { KoboButton } from '@/components/kobo/KoboButton';
 import { TaskCard } from '@/components/kobo/TaskCard';
 import { Alert } from '@/components/ui/Alert';
@@ -42,6 +44,7 @@ function LiveTaskCard({ task, reward }: { task: Task; reward: number }) {
       setError(null);
       setSubmitted(true);
       queryClient.invalidateQueries({ queryKey: ['tasks', 'live'] });
+      queryClient.invalidateQueries({ queryKey: ['tasks', 'submissions'] });
     },
     onError: (err) => setError(getErrorMessage(err)),
   });
@@ -64,7 +67,15 @@ function LiveTaskCard({ task, reward }: { task: Task; reward: number }) {
         label={meta.label}
         platform={PLATFORM_LABELS[task.platform]}
         price={reward}
-        footer={<Alert variant="success">Submitted — pending admin review.</Alert>}
+        footer={
+          <Alert variant="success">
+            Submitted — pending admin review. Track it under{' '}
+            <Link href="/dashboard/tasks/submissions" className="underline">
+              My submissions
+            </Link>
+            .
+          </Alert>
+        }
       />
     );
   }
@@ -135,6 +146,7 @@ export default function TasksPage() {
   return (
     <div>
       <DashboardTopBar title="Available tasks" subtitle="Prices shown reflect your active package." />
+      {ratesQuery.data && <SubNav items={TASKS_NAV} />}
 
       {ratesQuery.isLoading && (
         <div className="flex justify-center py-10">

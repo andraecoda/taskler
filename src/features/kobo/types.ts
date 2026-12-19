@@ -54,6 +54,11 @@ export interface AdvertiserRate {
   unitCost: number;
 }
 
+/** GET /tasks/pricing — % of the base cost added for each day a task runs. */
+export interface TaskPricing {
+  durationDailyPercent: number;
+}
+
 export type TaskStatus = 'draft' | 'pending_payment' | 'live' | 'completed' | 'expired';
 export type Platform = 'instagram' | 'youtube' | 'x' | 'facebook' | 'tiktok' | 'linkedin';
 
@@ -73,6 +78,46 @@ export interface Task {
   paidAt: string | null;
   startedAt: string | null;
   userMarkedPaidAt: string | null;
+  createdAt?: string;
+}
+
+/** A task as its poster sees it, from GET /tasks/mine. */
+export interface PostedTask extends Task {
+  /** When it stops taking submissions; null until it goes live. */
+  endsAt: string | null;
+  /** Proofs submitted and waiting for an admin. */
+  pendingReviewCount: number;
+}
+
+export type SubmissionStatus = 'pending' | 'verified' | 'rejected';
+
+/** One of the earner's own proofs, from GET /tasks/submissions. */
+export interface TaskSubmission {
+  id: string;
+  taskId: string;
+  amountPaid: number;
+  proofUrl: string | null;
+  verificationStatus: SubmissionStatus;
+  /** The reviewer's note when it was rejected. */
+  rejectionReason?: string | null;
+  completedAt: string;
+  task: Pick<Task, 'id' | 'platform' | 'taskType' | 'url'> | null;
+}
+
+export interface SubmissionTotals {
+  count: number;
+  amount: number;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface TaskSubmissionsPage extends Paginated<TaskSubmission> {
+  summary: Record<SubmissionStatus, SubmissionTotals>;
 }
 
 export interface WalletSummary {

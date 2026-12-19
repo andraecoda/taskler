@@ -3,12 +3,14 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { DashboardTopBar } from '@/components/dashboard/DashboardTopBar';
+import { POST_TASK_NAV, SubNav } from '@/components/dashboard/SubNav';
 import { BankTransferCard } from '@/components/kobo/BankTransferCard';
 import { KoboButton } from '@/components/kobo/KoboButton';
 import { Alert } from '@/components/ui/Alert';
 import { goToCheckout, usePaystackEnabled, type CheckoutResponse } from '@/features/payments/api';
 import { TASK_TYPE_META, type TaskTypeKey } from '@/features/kobo/constants';
-import type { AdvertiserRate, TaskPaymentIntent } from '@/features/kobo/types';
+import type { AdvertiserRate, TaskPaymentIntent, TaskPricing } from '@/features/kobo/types';
+import { priceTask } from '@/features/kobo/task-pricing';
 import { formatNaira } from '@/lib/currency';
 import { getErrorMessage } from '@/lib/error-message';
 import { useAuth } from '@/lib/auth-context';
@@ -47,8 +49,15 @@ export default function PostTaskPage() {
     return map;
   }, [ratesQuery.data]);
 
+  const pricingQuery = useQuery({
+    queryKey: ['tasks', 'pricing'],
+    queryFn: () => fetchWithAuth<TaskPricing>('/tasks/pricing'),
+  });
+  const durationDailyPercent = pricingQuery.data?.durationDailyPercent ?? 0;
+
   const unitCost = rateByType.get(taskType) ?? 0;
-  const total = unitCost * Math.max(0, target);
+  const price = priceTask({ costPerAction: unitCost, targetCount: target, durationDays: duration, durationDailyPercent });
+  const total = price.totalCost;
 
   const paystack = usePaystackEnabled();
 
@@ -122,6 +131,7 @@ export default function PostTaskPage() {
             : 'Your task goes live once an admin confirms your bank transfer.'
         }
       />
+      <SubNav items={POST_TASK_NAV} />
 
       <div className="rounded-kobo-md border border-white/[.09] bg-ink-2 p-6">
         {error && (
@@ -219,6 +229,17 @@ export default function PostTaskPage() {
             <span>Target count</span>
             <span>{target.toLocaleString('en-NG')}</span>
           </div>
+          <div className="flex justify-between border-b border-dashed border-paper-line py-2 font-kobo-mono text-[13.5px]">
+            <span>Base cost</span>
+            <span>{formatNaira(price.baseCost)}</span>
+          </div>
+          <div className="flex justify-between gap-3 border-b border-dashed border-paper-line py-2 font-kobo-mono text-[13.5px]">
+            <span>
+              Duration · {Math.max(0, duration).toLocaleString('en-NG')} {duration === 1 ? 'day' : 'days'}
+              {durationDailyPercent > 0 && ` × ${durationDailyPercent}% of base`}
+            </span>
+            <span>{formatNaira(price.durationCost)}</span>
+          </div>
           <div className="flex justify-between pt-3.5 font-kobo-mono text-[16px] font-bold">
             <span>Estimated total cost</span>
             <span>{formatNaira(total)}</span>
@@ -233,7 +254,9 @@ export default function PostTaskPage() {
             duration < 1 ||
             createMutation.isPending ||
             createMutation.isSuccess ||
-            paystack.isLoading
+            paystack.isLoading ||
+            // Never show a price without the duration charge the server will add.
+            !pricingQuery.data
           }
           onClick={() => createMutation.mutate()}
         >

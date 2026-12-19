@@ -21,8 +21,8 @@ const NEXT_STEP: Record<PaymentPurpose, { paid: string; href: string; label: str
   },
   task: {
     paid: 'Your task is live and visible to earners.',
-    href: '/dashboard/post-task',
-    label: 'Post another task',
+    href: '/dashboard/post-task/mine',
+    label: 'Track your tasks',
     retryHref: '/dashboard/post-task',
   },
   deposit: {

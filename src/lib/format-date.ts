@@ -8,3 +8,13 @@ export function formatShortDate(isoDate: string): string {
     timeZone: 'UTC',
   });
 }
+
+/** Formats a full ISO timestamp in Lagos time, e.g. "18 Dec 2026". */
+export function formatDay(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-NG', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Africa/Lagos',
+  });
+}
