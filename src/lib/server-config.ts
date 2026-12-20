@@ -1,5 +1,5 @@
 // Server-only config used by the /api/auth/* route handlers.
-export const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
+export const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://taskler-api.vercel.app/api';
 
 /**
  * The visitor's IP, read only from where the hosting server put it — never from a header
